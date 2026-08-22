@@ -1,0 +1,29 @@
+[build-system]
+requires = ["setuptools>=64"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "kirocrew-claude"
+version = "0.1.0"
+description = "Re-registers the dormant ACP_BACKEND_CLAUDE seam so KiroCrew runs on Claude Code"
+requires-python = ">=3.10"
+dependencies = []
+
+# Discovered by kiro_crew.platform.discovery.plugin_entry_points().  The mere
+# presence of an entry point in this group flips resolve_profile() from
+# standalone to enterprise, which makes bootstrap load this companion context
+# instead of the all-defaults one.
+[project.entry-points."kirocrew.plugins"]
+claude = "kirocrew_claude.plugin:build_context"
+
+[tool.setuptools.packages.find]
+where = ["src"]
+
+[tool.isort]
+known_first_party = ["kiro_crew", "kirocrew_claude"]
+
+# required for compatibility with black:
+profile = "black"
+
+# To maintain consistency with other settings
+line_length = 100
