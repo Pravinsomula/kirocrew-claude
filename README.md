@@ -38,11 +38,15 @@ seams upstream already exposes.
 
 ## Install
 
-Requires a working [Claude Code](https://docs.claude.com/en/docs/claude-code/overview)
-install, signed in (`claude login`), and KiroCrew installed separately.
+Requires two npm packages — the Claude Code CLI itself and the ACP adapter
+this plugin routes sessions through — plus this package installed into the
+same Python environment as `kirocrew`:
 
 ```bash
-pip install kirocrew-claude
+npm install -g @anthropic-ai/claude-code @zed-industries/claude-agent-acp
+claude login
+pip install kirocrew kirocrew-claude   # same venv as kirocrew
+kirocrew gateway
 ```
 
 Or from source:
@@ -53,8 +57,44 @@ pip install -e ./kirocrew-claude
 ```
 
 KiroCrew discovers the plugin automatically via the `kirocrew.plugins` entry
-point — no config changes needed. Start (or restart) the gateway and it picks
-up the Claude backend.
+point — no config changes needed — as long as it lands in the same
+environment `kirocrew` runs in; installed elsewhere, KiroCrew's boot-time
+entry-point scan simply never finds it, and sessions silently stay on
+`kiro-cli`. Start (or restart) the gateway and it picks up the Claude
+backend.
+
+**Compatibility:** KiroCrew >= 0.5 requires kirocrew-claude >= 0.1.1. Earlier
+versions relied on `kwargs.setdefault("acp_backend", ...)`, but KiroCrew >=
+0.5 passes `acp_backend` explicitly from config on every provider
+construction, so the setdefault never lands and sessions silently fall back
+to `kiro-cli`.
+
+## Windows notes
+
+**Sandbox opt-in (required):** KiroCrew sandboxes every adapted ACP backend
+except `kiro-cli`, which carries an internal waiver. Windows has no OS
+sandbox backend, so every Claude session spawn fails with
+`SandboxUnavailableError` until you explicitly opt in:
+
+```bash
+kirocrew config set agent.sandbox_allow_unsandboxed_exec true
+```
+
+(This edits `agent.sandbox_allow_unsandboxed_exec` in the data home's
+`config.json` — `~/.kiro/crew/config.json`, or `$KIROCREW_HOME/config.json`
+if set.) This runs the `claude` process unconfined — the same posture as
+running Claude Code in a terminal yourself. It's an explicit operator
+choice; this plugin does not set it for you.
+
+**`PYTHONUTF8=1` (recommended):** upstream KiroCrew prints emoji to stdout.
+When stdout is redirected — a background/detached gateway, `kirocrew
+restart`, logging to `gateway.log` — Windows Python encodes with the legacy
+ANSI codepage, and the gateway dies about 3 seconds after boot on a
+`UnicodeEncodeError`, silently: exit code 1, nothing in the log. Interactive
+terminal runs are unaffected, which makes it look intermittent. Set
+`PYTHONUTF8=1` in the environment that starts the gateway (`setx PYTHONUTF8
+1` to make it permanent). This is an upstream KiroCrew issue, documented
+here because this is where affected users will look.
 
 ## Credentials
 
