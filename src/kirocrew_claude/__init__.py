@@ -15,4 +15,4 @@ documented re-attachment point:
 This package is that companion.  It edits nothing in KiroCrew.
 """
 
-__version__ = "0.1.0"
+__version__ = "0.1.1"

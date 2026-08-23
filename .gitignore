@@ -3,3 +3,6 @@ __pycache__/
 dist/
 build/
 .venv/
+
+# Stray downloads that must never land in a public repo.
+PyPI-Recovery-Codes-*.txt

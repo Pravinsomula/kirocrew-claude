@@ -201,7 +201,17 @@ def _bind_claude_provider() -> None:
         _kirocrew_claude_bound = True
 
         def __init__(self, *args: Any, **kwargs: Any) -> None:
-            kwargs.setdefault("acp_backend", ACP_BACKEND_CLAUDE)
+            # KiroCrew >= 0.5 passes acp_backend explicitly from config
+            # (agent.acp_backend), and _normalize_acp_backend coerces any
+            # non-selectable value — "claude" included — back to the kiro
+            # default, so a setdefault alone never lands. Installing this
+            # plugin IS the operator's backend choice: the kiro default is
+            # overridden, while an explicit non-kiro pick (e.g. KAS) is
+            # left alone.
+            from kiro_crew.acp.types import ACP_BACKEND_KIRO
+
+            if kwargs.get("acp_backend", ACP_BACKEND_KIRO) == ACP_BACKEND_KIRO:
+                kwargs["acp_backend"] = ACP_BACKEND_CLAUDE
             # Translate at the single construction point every caller funnels
             # through, so the cold-start factory, the eval runner, and the
             # subagent path all agree. The live switch paths translate on their
