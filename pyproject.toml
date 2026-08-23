@@ -4,10 +4,28 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "kirocrew-claude"
-version = "0.1.0"
+dynamic = ["version"]
 description = "Re-registers the dormant ACP_BACKEND_CLAUDE seam so KiroCrew runs on Claude Code"
+readme = "README.md"
+license = { text = "Apache-2.0" }
 requires-python = ">=3.10"
+authors = [{ name = "Pravin Somula", email = "pravinsomula@gmail.com" }]
+classifiers = [
+    "Development Status :: 3 - Alpha",
+    "Intended Audience :: Developers",
+    "License :: OSI Approved :: Apache Software License",
+    "Programming Language :: Python :: 3",
+    "Programming Language :: Python :: 3.10",
+    "Programming Language :: Python :: 3.11",
+    "Programming Language :: Python :: 3.12",
+    "Topic :: Software Development :: Libraries",
+]
 dependencies = []
+
+[project.urls]
+Homepage = "https://github.com/Pravinsomula/kirocrew-claude"
+Repository = "https://github.com/Pravinsomula/kirocrew-claude"
+Issues = "https://github.com/Pravinsomula/kirocrew-claude/issues"
 
 # Discovered by kiro_crew.platform.discovery.plugin_entry_points().  The mere
 # presence of an entry point in this group flips resolve_profile() from
@@ -16,8 +34,14 @@ dependencies = []
 [project.entry-points."kirocrew.plugins"]
 claude = "kirocrew_claude.plugin:build_context"
 
+[tool.setuptools.dynamic]
+version = { attr = "kirocrew_claude.__version__" }
+
 [tool.setuptools.packages.find]
 where = ["src"]
+
+[tool.setuptools.package-data]
+kirocrew_claude = ["py.typed"]
 
 [tool.isort]
 known_first_party = ["kiro_crew", "kirocrew_claude"]
